@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { connectWallet } from "./lib/wallet";
+import { hasConfiguredContract } from "./config";
 import {
   cancelMarket,
   claim,
@@ -66,6 +67,12 @@ export default function App() {
 
   useEffect(() => {
     if (publicKey) {
+      if (!hasConfiguredContract) {
+        setMessage(
+          "Wallet connected. Set VITE_MARKET_CONTRACT_ID in frontend/.env to load the market.",
+        );
+        return;
+      }
       refresh(publicKey).catch((e) => setMessage(String(e)));
     }
   }, [publicKey, refresh]);
@@ -162,7 +169,7 @@ export default function App() {
               className="border border-black bg-[#ff8a5b] px-4 py-2.5 font-black text-black shadow-[4px_4px_0_#000] transition hover:translate-x-[-2px] hover:translate-y-[-2px]"
               onClick={handleConnect}
             >
-              {publicKey ? "Wallet connected" : "Launch the market"}
+              {publicKey ? "Wallet connected" : "Connect or create wallet"}
             </button>
             <a
               className="border border-black bg-[#dce7ff] px-4 py-2.5 text-sm font-black text-black transition hover:translate-x-[-2px] hover:translate-y-[-2px]"
@@ -285,13 +292,37 @@ export default function App() {
 
       {!market && (
         <section className="mb-5 border border-black bg-white p-5 shadow-[6px_6px_0_#000]">
-          <h3 className="mb-2 text-lg font-black text-black">
-            Ready when you are
-          </h3>
-          <p className="text-sm leading-7 font-semibold text-black/80">
-            Connect your wallet to load the active market and start trading with
-            confidence.
-          </p>
+          <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-center">
+            <div>
+              <p className="mb-2 text-xs font-black uppercase tracking-[0.28em] text-black">
+                Join the market
+              </p>
+              <h3 className="mb-2 text-lg font-black text-black">
+                Bring your Stellar wallet
+              </h3>
+              <p className="max-w-2xl text-sm leading-7 font-semibold text-black/80">
+                New to Stellar? Create your wallet in Freighter first. Your
+                secret key stays with Freighter; this app only receives your
+                public address and asks Freighter to approve transactions.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 md:justify-end">
+              <a
+                className="border border-black bg-[#dce7ff] px-4 py-2.5 text-sm font-black text-black transition hover:translate-x-[-2px] hover:translate-y-[-2px]"
+                href="https://www.freighter.app/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Create Freighter wallet
+              </a>
+              <button
+                className="border border-black bg-[#ff8a5b] px-4 py-2.5 font-black text-black shadow-[4px_4px_0_#000] transition hover:translate-x-[-2px] hover:translate-y-[-2px]"
+                onClick={handleConnect}
+              >
+                Connect Freighter
+              </button>
+            </div>
+          </div>
         </section>
       )}
 

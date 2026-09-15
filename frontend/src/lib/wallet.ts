@@ -18,7 +18,9 @@ export interface ConnectedWallet {
 export async function connectWallet(): Promise<ConnectedWallet> {
   const available = await isConnected();
   if (!available.isConnected) {
-    throw new Error("Freighter wallet extension is not installed.");
+    throw new Error(
+      "Freighter is not installed. Create a wallet in Freighter, then return here and connect it.",
+    );
   }
 
   const allowed = await isAllowed();

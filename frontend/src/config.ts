@@ -13,7 +13,10 @@ export const config: AppConfig = {
   contractId: import.meta.env.VITE_MARKET_CONTRACT_ID ?? "",
 };
 
-if (!config.contractId) {
+export const hasConfiguredContract =
+  Boolean(config.contractId) && !config.contractId.includes("...");
+
+if (!hasConfiguredContract) {
   // eslint-disable-next-line no-console
   console.warn(
     "VITE_MARKET_CONTRACT_ID is not set. Deploy the contract and set it in frontend/.env",

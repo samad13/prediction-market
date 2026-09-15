@@ -24,8 +24,7 @@
 #![no_std]
 
 use soroban_sdk::{
-    contract, contracterror, contractevent, contractimpl, contracttype, token, Address, Env,
-    String, Symbol,
+    contract, contracterror, contractimpl, contracttype, token, Address, Env, String, Symbol,
 };
 
 // -------------------------------------------------------------------------
@@ -95,29 +94,23 @@ pub struct Market {
 // Events
 // -------------------------------------------------------------------------
 
-#[contractevent]
+#[contracttype]
 #[derive(Clone)]
 pub struct BetPlaced {
-    #[topic]
     pub user: Address,
     pub outcome: Outcome,
     pub amount: i128,
 }
 
-#[contractevent]
+#[contracttype]
 #[derive(Clone)]
 pub struct MarketResolved {
     pub winner: Outcome,
 }
 
-#[contractevent]
-#[derive(Clone)]
-pub struct MarketCancelled;
-
-#[contractevent]
+#[contracttype]
 #[derive(Clone)]
 pub struct Claimed {
-    #[topic]
     pub user: Address,
     pub amount: i128,
 }
@@ -233,12 +226,14 @@ impl PredictionMarket {
         }
         env.storage().instance().set(&DataKey::Market, &market);
 
-        BetPlaced {
-            user,
-            outcome,
-            amount,
-        }
-        .publish(&env);
+        env.events().publish(
+            (Symbol::new(&env, "bet_placed"), user.clone()),
+            BetPlaced {
+                user,
+                outcome,
+                amount,
+            },
+        );
         Ok(())
     }
 
@@ -262,7 +257,10 @@ impl PredictionMarket {
         market.winner = Some(winner.clone());
         env.storage().instance().set(&DataKey::Market, &market);
 
-        MarketResolved { winner }.publish(&env);
+        env.events().publish(
+            (Symbol::new(&env, "market_resolved"),),
+            MarketResolved { winner },
+        );
         Ok(())
     }
 
@@ -279,7 +277,8 @@ impl PredictionMarket {
         }
         market.status = MarketStatus::Cancelled;
         env.storage().instance().set(&DataKey::Market, &market);
-        MarketCancelled.publish(&env);
+        env.events()
+            .publish((Symbol::new(&env, "market_cancelled"),), ());
         Ok(())
     }
 
@@ -340,11 +339,13 @@ impl PredictionMarket {
         // fees separately via `sweep_fee` (see below) to avoid repeated
         // recomputation here.
 
-        Claimed {
-            user,
-            amount: payout,
-        }
-        .publish(&env);
+        env.events().publish(
+            (Symbol::new(&env, "claimed"), user.clone()),
+            Claimed {
+                user,
+                amount: payout,
+            },
+        );
         Ok(payout)
     }
 

@@ -1,0 +1,9 @@
+# Rust build artifacts
+contracts/target/
+
+# Local environment files
+frontend/.env
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
