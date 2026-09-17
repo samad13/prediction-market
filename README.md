@@ -172,3 +172,7 @@ backend server. All state lives on-chain.
 MIT — see the header comments in `contracts/prediction-market/src/lib.rs`;
 add a `LICENSE` file with your organization's preferred license before
 publishing.
+
+## Code of Conduct
+
+See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
